@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucy's Milestone Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-deep: #0a3d2e;
+    --green-mid: #1D9E75;
+    --green-light: #9FE1CB;
+    --green-pale: #E1F5EE;
+    --amber: #EF9F27;
+    --amber-pale: #FAEEDA;
+    --amber-dark: #854F0B;
+    --teal-pale: #E1F5EE;
+    --teal-dark: #0F6E56;
+    --cream: #FAF8F3;
+    --ink: #1a1a18;
+    --ink-mid: #4a4a46;
+    --ink-light: #8a8a84;
+    --border: rgba(10,61,46,0.12);
+    --border-strong: rgba(10,61,46,0.22);
+    --card-bg: #ffffff;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── Header ── */
+  .site-header {
+    background: var(--green-deep);
+    color: white;
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: rgba(157,225,203,0.08);
+  }
+  .site-header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(29,158,117,0.15);
+  }
+  .header-inner { max-width: 820px; margin: 0 auto; position: relative; z-index: 1; }
+  .header-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green-light);
+    margin-bottom: 0.5rem;
+  }
+  .header-title {
+    font-family: 'Lora', serif;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 400;
+    line-height: 1.2;
+    color: white;
+    margin-bottom: 0.5rem;
+  }
+  .header-title em { color: var(--green-light); font-style: italic; }
+  .header-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    max-width: 480px;
+    line-height: 1.6;
+  }
+
+  /* ── Progress bar ── */
+  .progress-section {
+    background: var(--green-deep);
+    padding: 0 2rem 2rem;
+    border-bottom: 3px solid var(--green-mid);
+  }
+  .progress-inner { max-width: 820px; margin: 0 auto; }
+  .progress-track {
+    background: rgba(255,255,255,0.12);
+    border-radius: 999px;
+    height: 5px;
+    margin-bottom: 8px;
+  }
+  .progress-fill {
+    background: var(--green-light);
+    border-radius: 999px;
+    height: 5px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+  }
+  .progress-meta strong { color: var(--green-light); font-weight: 500; }
+
+  /* ── Main layout ── */
+  .main { max-width: 820px; margin: 0 auto; padding: 2rem; }
+
+  /* ── Month tabs ── */
+  .month-nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .month-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: white;
+    color: var(--ink-mid);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .month-btn:hover { border-color: var(--green-mid); color: var(--green-deep); }
+  .month-btn.active {
+    background: var(--green-deep);
+    color: white;
+    border-color: var(--green-deep);
+    font-weight: 500;
+  }
+  .month-btn .has-dot::after {
+    content: '';
+    display: inline-block;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--green-mid);
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+
+  /* ── Month label ── */
+  .month-heading {
+    font-family: 'Lora', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--green-deep);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .month-heading span {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--ink-light);
+    font-weight: 400;
+  }
+
+  /* ── Category grid ── */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 580px) { .cat-grid { grid-template-columns: 1fr; } }
+
+  /* ── Category card ── */
+  .cat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .cat-card-header {
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--cream);
+  }
+  .cat-icon { font-size: 16px; }
+  .cat-title { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-mid); }
+  .cat-count { margin-left: auto; font-size: 11px; color: var(--ink-light); }
+
+  /* ── Milestone items ── */
+  .milestone {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .milestone:first-of-type { border-top: none; }
+  .milestone:hover { background: rgba(29,158,117,0.03); }
+
+  .m-check {
+    flex-shrink: 0;
+    margin-top: 2px;
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--border-strong);
+    background: white;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .milestone.done .m-check {
+    background: var(--green-mid);
+    border-color: var(--green-mid);
+  }
+  .m-check svg { display: none; width: 10px; height: 10px; stroke: white; stroke-width: 2.5; fill: none; }
+  .milestone.done .m-check svg { display: block; }
+
+  .m-body { flex: 1; min-width: 0; }
+  .m-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+    margin-bottom: 3px;
+    transition: color 0.15s;
+  }
+  .milestone.done .m-label { color: var(--ink-light); text-decoration: line-through; }
+  .m-action {
+    font-size: 12px;
+    color: var(--ink-mid);
+    line-height: 1.55;
+  }
+  .m-action strong { color: var(--green-deep); font-weight: 500; }
+
+  .m-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-top: 5px;
+    line-height: 1.3;
+  }
+  .flag-warn { background: var(--amber-pale); color: var(--amber-dark); }
+  .flag-info { background: var(--teal-pale); color: var(--teal-dark); }
+
+  /* ── Footer ── */
+  .site-footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    font-size: 12px;
+    color: var(--ink-light);
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+  .site-footer a { color: var(--green-mid); text-decoration: none; }
+
+  /* ── Reset button ── */
+  .reset-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--ink-light);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    cursor: pointer;
+    margin-top: 1rem;
+    display: block;
+  }
+  .reset-btn:hover { border-color: var(--border-strong); color: var(--ink-mid); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-eyebrow">9 – 18 months</div>
+    <h1 class="header-title">Lucy's <em>milestone</em> tracker</h1>
+    <p class="header-sub">Month-by-month milestones with the actions that unlock them — sourced from CDC, AAP, and ASHA guidelines.</p>
+  </div>
+</header>
+
+<div class="progress-section">
+  <div class="progress-inner">
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-fill"></div>
+    </div>
+    <div class="progress-meta">
+      <span id="prog-label">0 of 0 acknowledged</span>
+      <span id="prog-pct">0%</span>
+    </div>
+  </div>
+</div>
+
+<main class="main">
+  <nav class="month-nav" id="month-nav" aria-label="Select month"></nav>
+  <h2 class="month-heading" id="month-heading">9 months <span>Current month</span></h2>
+  <div class="cat-grid" id="cat-grid"></div>
+  <button class="reset-btn" onclick="resetAll()">Clear all checkmarks</button>
+</main>
+
+<footer class="site-footer">
+  Sources: CDC "Learn the Signs. Act Early." (2022) · AAP developmental guidance · ASHA communication benchmarks · NJ Early Intervention program thresholds.<br>
+  This tracker is a parental reference, not a medical tool. Always discuss concerns with your pediatrician.
+</footer>
+
+<script>
+const MONTHS = [9,10,11,12,13,14,15,16,17,18];
+const STORAGE_KEY = "lucy_milestones_v2";
+
+const DATA = {
+  9: {
+    physical: [
+      { label: "Pulls to stand on furniture", action: "<strong>Your move:</strong> Let her grip your fingers to pull up. Put toys on the couch edge to motivate her.", flag: null },
+      { label: "Sits steadily without support", action: "<strong>Your move:</strong> Remove the boppy/pillow — stop catching her unless she's truly falling.", flag: null },
+      { label: "Passes objects hand to hand", action: "<strong>Your move:</strong> Hand her something, then hold out your hand and say 'can I have it?' Wait.", flag: null },
+      { label: "Reaches for objects with one hand", action: "<strong>Your move:</strong> Hold a toy just out of reach to one side — make her shift weight and extend to get it.", flag: null },
+    ],
+    verbal: [
+      { label: "Responds to her name", action: "<strong>Your move:</strong> Say 'Lucy!' across the room before going to her — every time, not just sometimes.", flag: { type:"warn", text:"Flag if not consistent by 10 mo" } },
+      { label: "Understands 'no'", action: "<strong>Your move:</strong> When she grabs something off-limits, say 'no' firmly once. Don't repeat, don't laugh. Follow through.", flag: null },
+      { label: "Babbles with consonants (ba, da, ma)", action: "<strong>Your move:</strong> Respond to her babble like it's a real conversation. Pause, wait, then talk back.", flag: { type:"warn", text:"Flag if absent by 10 mo" } },
+      { label: "Varies pitch and volume while babbling", action: "<strong>Your move:</strong> Narrate with drama — whisper, then get excited. She'll start mirroring your expressiveness.", flag: null },
+    ],
+    feeding: [
+      { label: "Holds bottle/cup independently", action: "<strong>Your move:</strong> Stop holding the bottle for her. Hand it to her and let her take it. She can do it.", flag: null },
+      { label: "Eats soft finger foods", action: "<strong>Your move:</strong> Offer small pieces of banana, soft pasta, scrambled egg, cooked peas. She should be self-feeding, not just purées.", flag: null },
+      { label: "Chews with a munching motion", action: "<strong>Your move:</strong> Offer foods that require some work — soft-cooked broccoli, toast strips. Don't stick to melt-in-mouth foods only.", flag: null },
+    ],
+    social: [
+      { label: "Plays peek-a-boo reciprocally", action: "<strong>Your move:</strong> Start the game, then pause and wait for HER to re-initiate — don't just perform at her.", flag: null },
+      { label: "Shows separation anxiety", action: "<strong>Your move:</strong> Say bye-bye calmly and leave. Brief, consistent goodbyes are better than long ones.", flag: { type:"info", text:"Normal at this age — don't avoid it" } },
+      { label: "Looks where you point", action: "<strong>Your move:</strong> Point at something across the room and say its name. Don't touch it — just point and wait for her gaze to follow.", flag: null },
+    ]
+  },
+  10: {
+    physical: [
+      { label: "Cruises along furniture", action: "<strong>Your move:</strong> Line up furniture with a small gap she has to reach across — encourages lateral movement.", flag: null },
+      { label: "Pincer grasp emerging", action: "<strong>Your move:</strong> Put small puffs or O-shaped cereal on her tray. Let her work to pick them up — don't hand them to her.", flag: null },
+      { label: "Crawls up one or two stairs", action: "<strong>Your move:</strong> Sit at the top of a single step and encourage her up. Spot her closely but let her figure out the movement.", flag: null },
+    ],
+    verbal: [
+      { label: "Imitates sounds and gestures", action: "<strong>Your move:</strong> Do exaggerated facial expressions and repeat them. Cough, smack lips, click — wait for her to copy.", flag: null },
+      { label: "Points to or reaches for wanted items", action: "<strong>Your move:</strong> When she reaches, say the name of what she wants before you give it — every time.", flag: { type:"warn", text:"Flag if no pointing by 12 mo" } },
+      { label: "Recognizes a few familiar words (bottle, bath, dog)", action: "<strong>Your move:</strong> Say 'bath time!' before starting the routine every single night. Repetition links word to event.", flag: null },
+    ],
+    feeding: [
+      { label: "Drinks from sippy cup with help", action: "<strong>Your move:</strong> Introduce a straw cup or 360 cup at one meal per day. Water is fine to start.", flag: null },
+      { label: "Self-feeds finger foods consistently", action: "<strong>Your move:</strong> Resist cleaning up mid-meal. Let her work the mess — fine motor and independence.", flag: null },
+      { label: "Tolerates more food variety", action: "<strong>Your move:</strong> Offer one new food per week. Rejection is normal — keep offering the same food across multiple days.", flag: null },
+    ],
+    social: [
+      { label: "Looks to you for social referencing", action: "<strong>Your move:</strong> When she encounters something new, let her look at your face first — give her a calm 'it's okay' look.", flag: null },
+      { label: "Raises arms to be picked up", action: "<strong>Your move:</strong> When she raises her arms, name it: 'You want up? Up!' Then pick her up. Language attaches to intent.", flag: null },
+    ]
+  },
+  11: {
+    physical: [
+      { label: "Stands briefly without support", action: "<strong>Your move:</strong> When she's cruising, create a small gap between furniture. Don't rush to fill it.", flag: null },
+      { label: "Claps hands", action: "<strong>Your move:</strong> Clap to music together, clap when she does something well — make it communicative, not just performative.", flag: null },
+      { label: "Throws objects deliberately", action: "<strong>Your move:</strong> Roll or toss a soft ball together. 'Your turn' — hold out your hands and encourage her to throw it back.", flag: null },
+    ],
+    verbal: [
+      { label: "Says 'mama' or 'dada' with meaning", action: "<strong>Your move:</strong> When you walk in the room, point to yourself and say 'mama'/'dada' — clear, consistent association.", flag: { type:"warn", text:"Flag if no meaningful words by 12 mo" } },
+      { label: "Understands simple commands (come here, give me)", action: "<strong>Your move:</strong> Give one simple command with a gesture. Don't repeat — wait a beat and help her succeed if needed.", flag: null },
+      { label: "Uses gestures to communicate (reaching, shaking head)", action: "<strong>Your move:</strong> Honor her gestures by naming them: 'You're shaking your head — no more? All done?' Give the word to the meaning.", flag: null },
+    ],
+    feeding: [
+      { label: "Tries to use spoon (messily)", action: "<strong>Your move:</strong> Load the spoon for her and hand it over. Don't take it back to 'help' — let her attempt the delivery.", flag: null },
+      { label: "Feeds herself consistently with fingers", action: "<strong>Your move:</strong> Let her control the pace of the meal. Don't load bites into her mouth between her own attempts.", flag: null },
+    ],
+    social: [
+      { label: "Waves bye-bye", action: "<strong>Your move:</strong> Wave every time someone leaves, consistently — don't skip it when you're in a rush.", flag: null },
+      { label: "Shows objects to caregivers", action: "<strong>Your move:</strong> When she shows you something, receive it with genuine attention — say what it is, express interest.", flag: null },
+      { label: "Tests limits to gauge your reaction", action: "<strong>Your move:</strong> Stay neutral and consistent. Big reactions (positive or negative) teach her that limit-testing is high-yield.", flag: null },
+    ]
+  },
+  12: {
+    physical: [
+      { label: "Takes first independent steps", action: "<strong>Your move:</strong> Stand a few feet away, hold out your hands, and encourage walking toward you. Don't hold her hands too long.", flag: { type:"warn", text:"Flag if not walking by 15 mo" } },
+      { label: "Releases objects intentionally", action: "<strong>Your move:</strong> Play drop games — hold a container below her hand and encourage her to drop items in.", flag: null },
+      { label: "Begins to squat to pick up toys", action: "<strong>Your move:</strong> Leave toys on the floor rather than handing them to her. The squat and recover is a key gross motor skill.", flag: null },
+    ],
+    verbal: [
+      { label: "1–3 true words besides mama/dada", action: "<strong>Your move:</strong> Name everything during routines. 'Spoon. Cup. Bath. Dog.' Repetition across weeks builds vocabulary.", flag: { type:"warn", text:"Flag if fewer than 1 word by 12 mo" } },
+      { label: "Responds to simple questions with gesture", action: "<strong>Your move:</strong> Ask 'where's the ball?' and let her look/point before you show her. Wait it out.", flag: null },
+      { label: "Uses consistent sounds for specific things", action: "<strong>Your move:</strong> If she has a sound she uses for something (e.g., 'buh' for ball), treat it as a real word and respond to it.", flag: null },
+    ],
+    feeding: [
+      { label: "Transition from bottle to cup begins", action: "<strong>Your move:</strong> AAP recommends starting this at 12 months. Replace one bottle feeding per week with a cup.", flag: { type:"warn", text:"Bottle should be gone by 18 mo" } },
+      { label: "Eating most table foods", action: "<strong>Your move:</strong> She should mostly eat what you're eating, cut small. Don't maintain a separate 'baby menu.'", flag: null },
+      { label: "Drinking whole cow's milk", action: "<strong>Your move:</strong> Introduce whole milk at 12 months to replace formula. Offer in a cup, not a bottle.", flag: null },
+    ],
+    social: [
+      { label: "Strong preferences and protests", action: "<strong>Your move:</strong> Don't cave immediately to protests. Name her feeling ('you're frustrated') and hold the boundary.", flag: null },
+      { label: "Seeks comfort from a specific caregiver", action: "<strong>Your move:</strong> Be present and available when she seeks you out — secure attachment now predicts confidence later.", flag: { type:"info", text:"Healthy attachment behavior" } },
+    ]
+  },
+  13: {
+    physical: [
+      { label: "Walking more than crawling", action: "<strong>Your move:</strong> Shoes with thin, flexible soles for outdoors. Barefoot indoors as much as possible.", flag: null },
+      { label: "Stoops and recovers from standing", action: "<strong>Your move:</strong> Put toys on the floor and ask her to pick them up — don't hand things down to her.", flag: null },
+      { label: "Carries objects while walking", action: "<strong>Your move:</strong> Give her something to 'deliver' — a toy, a book. Walking with an object improves balance and purpose.", flag: null },
+    ],
+    verbal: [
+      { label: "3–5 words in vocabulary", action: "<strong>Your move:</strong> Read simple board books daily. Point at pictures, say the word, pause — let her attempt it.", flag: null },
+      { label: "Follows 2-step routine commands", action: "<strong>Your move:</strong> 'Get your shoe and bring it here.' Give commands in real life, not as drills.", flag: null },
+      { label: "Uses 'uh oh' or similar", action: "<strong>Your move:</strong> Say 'uh oh!' clearly every time something drops. She'll adopt it — it's often a first functional phrase.", flag: null },
+    ],
+    feeding: [
+      { label: "Using straw or open cup with assistance", action: "<strong>Your move:</strong> Offer a straw cup at every meal. Whole milk replaces formula/breast milk now.", flag: null },
+      { label: "Showing food preferences", action: "<strong>Your move:</strong> Respect preferences but keep re-offering rejected foods. Don't make a separate meal — just add one thing she likes.", flag: null },
+    ],
+    social: [
+      { label: "Imitates adult tasks (wiping, brushing)", action: "<strong>Your move:</strong> Give her a damp cloth when you're cleaning. Give her a spare brush. Parallel task play.", flag: null },
+      { label: "Brings books to you to read", action: "<strong>Your move:</strong> Drop everything and read it. This behavior is gold — reinforce it every single time.", flag: null },
+    ]
+  },
+  14: {
+    physical: [
+      { label: "Walks well independently", action: "<strong>Your move:</strong> Take walks on uneven ground — grass, slight incline. Let her navigate; don't carry.", flag: null },
+      { label: "Stacks 2 blocks", action: "<strong>Your move:</strong> Get a simple block set. Demonstrate stacking and hand her the blocks — resist doing it for her.", flag: null },
+      { label: "Bends over and looks between legs", action: "<strong>Your move:</strong> Model it playfully — 'what do you see upside down?' Encourage novel body positions for spatial awareness.", flag: null },
+    ],
+    verbal: [
+      { label: "5–10 words", action: "<strong>Your move:</strong> Narrate your day — 'I'm washing the dishes. Water is hot. Soap is slippery.' She absorbs it all.", flag: null },
+      { label: "Points to pictures in books when named", action: "<strong>Your move:</strong> 'Where's the dog?' Wait 3–5 seconds before pointing yourself. The pause is the learning.", flag: null },
+      { label: "Attempts to repeat words you say", action: "<strong>Your move:</strong> When she tries to repeat you, respond as if she nailed it — positive reinforcement drives more attempts.", flag: null },
+    ],
+    feeding: [
+      { label: "Self-feeding with spoon improving", action: "<strong>Your move:</strong> Offer thicker foods (oatmeal, yogurt) that stick to the spoon — less spillage means more success.", flag: null },
+      { label: "Drinks from cup mostly independently", action: "<strong>Your move:</strong> Step back from helping. Let her tilt the cup herself, even if it's slow or messy.", flag: null },
+    ],
+    social: [
+      { label: "Shows affection to familiar people", action: "<strong>Your move:</strong> Prompt hugs and waves to grandparents on video calls — normalize expressing affection.", flag: null },
+      { label: "Hands you a toy to 'fix' or operate", action: "<strong>Your move:</strong> When she hands you something, describe what you're doing: 'I'm winding it up — now it goes!' Shared attention + language.", flag: null },
+    ]
+  },
+  15: {
+    physical: [
+      { label: "Walks fast, beginning to run", action: "<strong>Your move:</strong> Chase games. 'I'm gonna get you!' encourages running with control and direction changes.", flag: null },
+      { label: "Stacks 3–4 blocks", action: "<strong>Your move:</strong> Increase block count. Introduce shape sorters — don't rotate the piece for her.", flag: null },
+      { label: "Drinks from an open cup", action: "<strong>Your move:</strong> Offer a small open cup (2 oz) with a tiny amount of liquid. Let her try even if it spills.", flag: null },
+      { label: "Walks up stairs with support", action: "<strong>Your move:</strong> Hold her hand and let her step up one at a time. Don't carry her past stairs — use them as practice.", flag: null },
+    ],
+    verbal: [
+      { label: "10+ words", action: "<strong>Your move:</strong> If she's under 10 words, flag with your pediatrician. EI referral at 15 months is ideal timing.", flag: { type:"warn", text:"Key benchmark — flag if under 10 words" } },
+      { label: "Points to body parts when asked", action: "<strong>Your move:</strong> 'Where's Lucy's nose? Where's your ear?' Do this during bath or diaper changes — built-in attention.", flag: null },
+      { label: "Uses words to make requests", action: "<strong>Your move:</strong> When she says a word near a want ('muh' near milk), honor it — then model the full word back clearly.", flag: null },
+    ],
+    feeding: [
+      { label: "Bottle fully gone or nearly gone", action: "<strong>Your move:</strong> This is the AAP target for complete bottle weaning. Cold turkey is fine if you haven't already.", flag: { type:"warn", text:"Bottle at 18+ mo affects teeth and speech" } },
+      { label: "Tries to use fork", action: "<strong>Your move:</strong> Offer a toddler fork with soft foods like melon, pasta. Load it and hand it to her — she practices the delivery.", flag: null },
+    ],
+    social: [
+      { label: "Parallel play with other children", action: "<strong>Your move:</strong> Set up playdates — she won't really play with kids yet, but playing alongside them is valuable.", flag: null },
+      { label: "Understands 'mine' (possessiveness emerging)", action: "<strong>Your move:</strong> Name it without shaming: 'That's Lucy's cup.' Don't force sharing yet — the concept is still forming.", flag: { type:"info", text:"Sharing develops closer to age 3" } },
+    ]
+  },
+  16: {
+    physical: [
+      { label: "Climbs onto furniture", action: "<strong>Your move:</strong> Designate a safe climbing surface (couch, foam block). Don't just say no to all climbing — redirect.", flag: null },
+      { label: "Scribbles with crayon", action: "<strong>Your move:</strong> Get thick crayons and paper. Sit beside her and scribble yourself. Don't draw for her.", flag: null },
+      { label: "Pushes and pulls toys while walking", action: "<strong>Your move:</strong> A push toy or laundry basket she can shove across the floor builds walking confidence and strength.", flag: null },
+    ],
+    verbal: [
+      { label: "Uses words more than pointing", action: "<strong>Your move:</strong> When she points and grunts, wait. Say 'what do you want?' Give her a few seconds to attempt a word first.", flag: null },
+      { label: "Beginning to combine two words", action: "<strong>Your move:</strong> Model two-word phrases: 'more milk,' 'daddy up,' 'Lucy go.' Keep it natural in context.", flag: { type:"info", text:"Combination usually starts 16–18 mo" } },
+      { label: "Uses 'no' meaningfully and frequently", action: "<strong>Your move:</strong> Respect her 'no' where appropriate — it validates the word's power and encourages continued communication.", flag: null },
+    ],
+    feeding: [
+      { label: "Eating a wide variety of textures", action: "<strong>Your move:</strong> Introduce a new texture every week. Repeated exposure (10+ times) is often needed before acceptance.", flag: null },
+      { label: "Signals when full (pushes food away, turns head)", action: "<strong>Your move:</strong> Stop feeding when she signals fullness. Don't pressure 'one more bite' — trust her hunger cues.", flag: null },
+    ],
+    social: [
+      { label: "Temper tantrums increase", action: "<strong>Your move:</strong> Stay calm, name the feeling, don't negotiate during the tantrum. Connect after she's calm.", flag: { type:"info", text:"Normal — your response shapes future behavior" } },
+      { label: "Enjoys looking at herself in the mirror", action: "<strong>Your move:</strong> Point to her reflection and say her name. Play 'where's Lucy?' — it builds self-recognition.", flag: null },
+    ]
+  },
+  17: {
+    physical: [
+      { label: "Kicks a ball", action: "<strong>Your move:</strong> Roll a ball toward her and encourage a kick. Light balls are easiest to start.", flag: null },
+      { label: "Turns pages of a board book", action: "<strong>Your move:</strong> Let her turn pages during story time. Don't rush her or flip for her.", flag: null },
+      { label: "Squats to play and stands back up", action: "<strong>Your move:</strong> Put activities at floor level (puzzles, blocks). The up/down transition builds leg strength and balance.", flag: null },
+    ],
+    verbal: [
+      { label: "15–20 words", action: "<strong>Your move:</strong> If she's behind, request a speech-language evaluation — EI services are free under age 3 in NJ.", flag: { type:"warn", text:"Flag if under 15 words" } },
+      { label: "Follows 2-step unrelated commands", action: "<strong>Your move:</strong> 'Pick up the book and put it on the table.' Real-life requests, not tests.", flag: null },
+      { label: "Names at least one familiar object", action: "<strong>Your move:</strong> Hold up something simple (cup, shoe, ball) and ask 'what's this?' Wait before supplying the answer.", flag: null },
+    ],
+    feeding: [
+      { label: "Feeding herself most meals", action: "<strong>Your move:</strong> Step back at meal time. Resist cleaning her hands mid-meal. Offer utensils and let her lead.", flag: null },
+      { label: "Drinks 16–24 oz of whole milk per day", action: "<strong>Your move:</strong> Track roughly — too much milk can crowd out solid food calories and iron intake.", flag: { type:"warn", text:"Over 24 oz/day can cause iron deficiency" } },
+    ],
+    social: [
+      { label: "Plays simple make-believe", action: "<strong>Your move:</strong> Offer a baby doll or stuffed animal. Model feeding the bear, putting it to sleep. She'll imitate.", flag: null },
+      { label: "Seeks help from adults for tasks", action: "<strong>Your move:</strong> When she brings you something to open or fix, narrate the solution: 'I'm twisting the lid — twist, twist, open!'", flag: null },
+    ]
+  },
+  18: {
+    physical: [
+      { label: "Runs (though may fall)", action: "<strong>Your move:</strong> Outside time every day — parks, uneven terrain, stairs with railing. Movement builds coordination.", flag: null },
+      { label: "Stacks 4+ blocks", action: "<strong>Your move:</strong> DUPLO or larger blocks now. Also introduce simple shape sorters and puzzles.", flag: null },
+      { label: "Walks up and down stairs with support", action: "<strong>Your move:</strong> Use stairs in your house as daily practice. Hold one hand and let her step, don't carry.", flag: null },
+    ],
+    verbal: [
+      { label: "At least 20–50 words", action: "<strong>Your move:</strong> Under 20 words at 18 months is the clearest EI referral trigger — push for it proactively.", flag: { type:"warn", text:"Under 20 words = request EI eval in NJ" } },
+      { label: "Some two-word combinations", action: "<strong>Your move:</strong> 'Big dog,' 'more juice,' 'mama go' — these should be emerging. Model constantly.", flag: { type:"warn", text:"Flag if no word combinations by 24 mo" } },
+      { label: "Points to pictures and names them", action: "<strong>Your move:</strong> Flip through picture books together. Ask 'what's that?' — wait before telling her.", flag: null },
+      { label: "Understands ~50 words (receptive vocabulary)", action: "<strong>Your move:</strong> Test receptively: 'Go get your shoes.' Receptive language leads expressive by several months — it's all working.", flag: null },
+    ],
+    feeding: [
+      { label: "Using spoon independently", action: "<strong>Your move:</strong> Accept the mess. Competence with utensils at this age matters more than cleanliness.", flag: null },
+      { label: "Eating family meals at the table", action: "<strong>Your move:</strong> Same food, same time — family meals build exposure, language, and social routine simultaneously.", flag: null },
+      { label: "Handling a fork with some success", action: "<strong>Your move:</strong> Soft foods on a toddler fork. Let her stab — the fine motor effort is the point, not efficiency.", flag: null },
+    ],
+    social: [
+      { label: "Follows house rules with reminders", action: "<strong>Your move:</strong> Consistent, brief rules stated simply. 'Gentle with the dog.' Same words every time.", flag: null },
+      { label: "Shows empathy (hugs upset person)", action: "<strong>Your move:</strong> When you're sad or frustrated, narrate it simply — 'daddy's sad.' She's learning emotional vocabulary.", flag: null },
+      { label: "Engages in back-and-forth exchanges", action: "<strong>Your move:</strong> Keep conversational turns going: she says something, you respond, wait for her to go again. Aim for 3–4 volleys.", flag: null },
+    ]
+  }
+};
+
+const CAT_META = {
+  physical: { label: "Physical & motor", icon: "🏃" },
+  verbal:   { label: "Verbal & communication", icon: "💬" },
+  feeding:  { label: "Feeding & independence", icon: "🥄" },
+  social:   { label: "Social & cognitive", icon: "🤍" },
+};
+
+let checked = {};
+let activeMonth = 9;
+
+function load() {
+  try { checked = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch(e) { checked = {}; }
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch(e) {}
+}
+
+function mid(month, cat, i) { return `${month}_${cat}_${i}`; }
+
+function getTotals() {
+  let total = 0, done = 0;
+  MONTHS.forEach(m => Object.keys(DATA[m]).forEach(cat => DATA[m][cat].forEach((_, i) => { total++; if(checked[mid(m,cat,i)]) done++; })));
+  return { total, done };
+}
+
+function getMonthDone(month) {
+  let done = 0;
+  Object.keys(DATA[month]).forEach(cat => DATA[month][cat].forEach((_, i) => { if(checked[mid(month,cat,i)]) done++; }));
+  return done;
+}
+
+function renderNav() {
+  const nav = document.getElementById("month-nav");
+  nav.innerHTML = "";
+  MONTHS.forEach(m => {
+    const hasDone = getMonthDone(m) > 0;
+    const btn = document.createElement("button");
+    btn.className = "month-btn" + (m === activeMonth ? " active" : "");
+    btn.setAttribute("aria-label", `${m} months`);
+    btn.innerHTML = hasDone ? `<span class="has-dot">${m} mo</span>` : `${m} mo`;
+    btn.onclick = () => { activeMonth = m; render(); };
+    nav.appendChild(btn);
+  });
+}
+
+function renderGrid() {
+  const grid = document.getElementById("cat-grid");
+  grid.innerHTML = "";
+  const mdata = DATA[activeMonth];
+
+  Object.keys(mdata).forEach(cat => {
+    const items = mdata[cat];
+    const catDone = items.filter((_,i) => checked[mid(activeMonth,cat,i)]).length;
+    const card = document.createElement("div");
+    card.className = "cat-card";
+
+    const header = `<div class="cat-card-header">
+      <span class="cat-icon" aria-hidden="true">${CAT_META[cat].icon}</span>
+      <span class="cat-title">${CAT_META[cat].label}</span>
+      <span class="cat-count">${catDone}/${items.length}</span>
+    </div>`;
+
+    const itemsHtml = items.map((item, i) => {
+      const id = mid(activeMonth, cat, i);
+      const isDone = !!checked[id];
+      let flagHtml = "";
+      if (item.flag) {
+        const cls = item.flag.type === "warn" ? "flag-warn" : "flag-info";
+        const icon = item.flag.type === "warn" ? "⚠" : "ℹ";
+        flagHtml = `<div class="m-flag ${cls}">${icon} ${item.flag.text}</div>`;
+      }
+      return `<div class="milestone${isDone ? " done" : ""}" onclick="toggle('${id}')" role="checkbox" aria-checked="${isDone}" tabindex="0">
+        <div class="m-check" aria-hidden="true">
+          <svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg>
+        </div>
+        <div class="m-body">
+          <div class="m-label">${item.label}</div>
+          <div class="m-action">${item.action}</div>
+          ${flagHtml}
+        </div>
+      </div>`;
+    }).join("");
+
+    card.innerHTML = header + itemsHtml;
+    grid.appendChild(card);
+  });
+}
+
+function renderHeading() {
+  const h = document.getElementById("month-heading");
+  const isCurrent = activeMonth === 9;
+  h.innerHTML = `${activeMonth} months <span>${isCurrent ? "Current age" : ""}</span>`;
+}
+
+function renderProgress() {
+  const { total, done } = getTotals();
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById("prog-fill").style.width = pct + "%";
+  document.getElementById("prog-label").textContent = `${done} of ${total} acknowledged`;
+  document.getElementById("prog-pct").innerHTML = `<strong>${pct}%</strong>`;
+}
+
+function render() {
+  renderNav();
+  renderHeading();
+  renderGrid();
+  renderProgress();
+}
+
+window.toggle = function(id) {
+  checked[id] = !checked[id];
+  save();
+  render();
+};
+
+window.resetAll = function() {
+  if (confirm("Clear all checkmarks?")) {
+    checked = {};
+    save();
+    render();
+  }
+};
+
+document.addEventListener("keydown", e => {
+  if (e.target.classList.contains("milestone") && (e.key === " " || e.key === "Enter")) {
+    e.preventDefault();
+    const id = e.target.getAttribute("onclick").match(/'([^']+)'/)[1];
+    toggle(id);
+  }
+});
+
+load();
+render();
+</script>
+</body>
+</html>
